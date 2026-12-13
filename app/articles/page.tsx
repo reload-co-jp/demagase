@@ -92,8 +92,18 @@ const ArticlesPage = () => {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "ホーム", item: `${SITE_URL}/` },
-      { "@type": "ListItem", position: 2, name: "記事一覧", item: `${SITE_URL}/articles/` },
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "ホーム",
+        item: `${SITE_URL}/`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "記事一覧",
+        item: `${SITE_URL}/articles/`,
+      },
     ],
   }
 
