@@ -1,8 +1,15 @@
 import { JsonLd } from "components/elements/json-ld"
 import { Suspense } from "react"
 import type { Metadata } from "next"
-import { getAllArticles, getAllCategories } from "lib/articles"
-import { absoluteUrl, SITE_NAME, SITE_URL } from "lib/seo"
+import Link from "next/link"
+import { Article } from "types/article"
+import {
+  getAllArticles,
+  getAllCategories,
+  isCategoryIndexable,
+} from "lib/articles"
+import { absoluteUrl, categoryPath, SITE_NAME, SITE_URL } from "lib/seo"
+import { ArticleCard } from "components/elements/article-card"
 import { ArticleListClient } from "components/features/article-list-client"
 
 export const metadata: Metadata = {
@@ -23,6 +30,50 @@ export const metadata: Metadata = {
       "雑学・トリビアのデマ検証記事の一覧。カテゴリやタグで絞り込めます。",
   },
 }
+
+/**
+ * useSearchParams を使うクライアント一覧は静的書き出し時に描画されないため、
+ * 初期HTMLには全記事とカテゴリへのリンクを出してクローラーが辿れるようにする。
+ */
+const StaticArticleList = ({
+  articles,
+  categories,
+}: {
+  articles: Article[]
+  categories: string[]
+}) => (
+  <div>
+    <nav
+      aria-label="カテゴリ"
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "0.5rem",
+        marginBottom: "1rem",
+      }}
+    >
+      {categories.map((cat) => (
+        <Link key={cat} href={categoryPath(cat)} className="btn">
+          {cat}
+        </Link>
+      ))}
+    </nav>
+    <p
+      style={{
+        fontSize: "0.8125rem",
+        color: "var(--muted)",
+        marginBottom: "0.75rem",
+      }}
+    >
+      {articles.length}件の記事
+    </p>
+    <div className="dense-list">
+      {articles.map((article) => (
+        <ArticleCard key={article.id} article={article} />
+      ))}
+    </div>
+  </div>
+)
 
 const ArticlesPage = () => {
   const articles = getAllArticles()
@@ -86,7 +137,14 @@ const ArticlesPage = () => {
           新着順で雑学デマ検証記事を一覧表示。
         </p>
       </div>
-      <Suspense fallback={null}>
+      <Suspense
+        fallback={
+          <StaticArticleList
+            articles={articles}
+            categories={categories.filter(isCategoryIndexable)}
+          />
+        }
+      >
         <ArticleListClient articles={articles} categories={categories} />
       </Suspense>
     </div>

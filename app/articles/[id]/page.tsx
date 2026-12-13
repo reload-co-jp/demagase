@@ -10,6 +10,8 @@ import {
   getConclusion,
   getFaqs,
   getRelatedArticles,
+  getSeoTitle,
+  getSubject,
   getUpdatedAt,
 } from "lib/articles"
 import { VERDICT_INFO } from "lib/taxonomy"
@@ -51,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return {}
   const description = getArticleDescription(article)
   return {
-    title: article.title,
+    title: getSeoTitle(article),
     description,
     keywords: [article.category, ...article.tags],
     alternates: { canonical: `/articles/${id}/` },
@@ -101,8 +103,7 @@ const Section: FC<{ label: string; children: React.ReactNode }> = ({
         fontSize: "0.75rem",
         fontWeight: 700,
         color: "var(--muted)",
-        textTransform: "uppercase",
-        letterSpacing: "0.08em",
+        letterSpacing: "0.04em",
         marginBottom: "0.625rem",
       }}
     >
@@ -131,6 +132,7 @@ const ArticleDetailPage: FC<Props> = async ({ params }) => {
   const related = getRelatedArticles(article)
   const collections = getCollectionsForArticle(article)
   const faqs = getFaqs(article)
+  const subject = getSubject(article)
   const updatedAt = getUpdatedAt(article)
   const author = article.author ?? DEFAULT_AUTHOR
   const articleUrl = absoluteUrl(`/articles/${article.id}/`)
@@ -271,11 +273,11 @@ const ArticleDetailPage: FC<Props> = async ({ params }) => {
         </p>
       </header>
 
-      <Section label="結論">
+      <Section label={`結論：判定は「${article.verdict_label}」`}>
         <p style={{ fontWeight: 600 }}>{getConclusion(article)}</p>
       </Section>
 
-      <Section label="判定">
+      <Section label="判定の意味">
         <VerdictBadge verdict={article.verdict} />
         <p style={{ marginTop: "0.25rem" }}>
           {VERDICT_INFO[article.verdict].description}{" "}
@@ -285,30 +287,30 @@ const ArticleDetailPage: FC<Props> = async ({ params }) => {
         </p>
       </Section>
 
-      <Section label="よくある説（俗説）">
+      <Section label="よく言われる説（俗説）">
         <p style={{ fontWeight: 600 }}>{article.claim}</p>
         <p style={{ marginTop: "0.5rem", color: "var(--muted)" }}>
           {article.common_belief}
         </p>
       </Section>
 
-      <Section label="検証">
+      <Section label={`${subject}という説を検証`}>
         <p>{article.explanation}</p>
       </Section>
 
-      <Section label="実際の有力説">
+      <Section label="真相・実際の有力説">
         <p>{article.truth}</p>
       </Section>
 
-      <Section label="なぜ広まったか">
+      <Section label={`${subject}という説はなぜ広まったか`}>
         <p>{article.why_spread}</p>
       </Section>
 
-      <Section label="見分け方">
+      <Section label="似た俗説の見分け方">
         <p>{article.how_to_identify}</p>
       </Section>
 
-      <Section label="よくある質問">
+      <Section label={`${subject}に関するよくある質問`}>
         <dl
           style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
         >
@@ -322,7 +324,7 @@ const ArticleDetailPage: FC<Props> = async ({ params }) => {
       </Section>
 
       {article.sources.length > 0 && (
-        <Section label="出典">
+        <Section label="出典・参考資料">
           <ul
             style={{
               listStyle: "none",
