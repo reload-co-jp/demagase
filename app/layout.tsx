@@ -25,7 +25,10 @@ export const metadata: Metadata = {
     "誤用",
     "検証",
   ],
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": [{ url: "/feed.xml", title: SITE_NAME }] },
+  },
   referrer: "origin-when-cross-origin",
   creator: SITE_NAME,
   publisher: SITE_NAME,

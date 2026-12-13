@@ -171,7 +171,7 @@
   {
     "id": "salmon_sushi",
     "title": "「寿司にサーモンは昔からある」は本当か？",
-    "category": "食文化",
+    "category": "食べ物",
     "claim": "サーモンの握り寿司は日本で古くから食べられていた",
     "verdict": "false",
     "verdict_label": "誤り",
@@ -201,7 +201,7 @@
   {
     "id": "typhoon_ikka",
     "title": "「台風一過」は「台風一家」と書く？",
-    "category": "言葉の誤解",
+    "category": "言葉",
     "claim": "「台風一過」は「台風一家」と書く",
     "verdict": "false",
     "verdict_label": "誤り",

@@ -1,9 +1,11 @@
 import { Article, Faq, Verdict } from "types/article"
 import {
+  CATEGORY_INFO,
   Collection,
   COLLECTIONS,
   MIN_INDEXABLE_ARTICLES,
   TAG_DESCRIPTIONS,
+  VERDICT_INFO,
 } from "lib/taxonomy"
 import articlesData from "data/articles.json"
 
@@ -160,4 +162,14 @@ export function getFaqs(article: Article): Faq[] {
     },
     ...(article.faq ?? []),
   ]
+}
+
+/**
+ * 検索結果に出す <title>。判定を先に見せてクリック率を上げ、
+ * カテゴリごとの検索意図（由来・意味・根拠など）の語を補う。
+ */
+export function getSeoTitle(article: Article): string {
+  const verdict = VERDICT_INFO[article.verdict].shortLabel
+  const suffix = CATEGORY_INFO[article.category]?.titleSuffix ?? "根拠を検証"
+  return `${article.title}【${verdict}】${suffix}`
 }
